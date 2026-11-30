@@ -54,7 +54,7 @@ Object.keys(FOODS).forEach(function(c){FOODS[c].forEach(function(f){NAMES[f[0]]=
 
 Object.keys(STAPLES).forEach(function(c){STAPLES[c].forEach(function(f){NAMES["s:"+f[0]]=f[1];EMOJI["s:"+f[0]]=f[2];});});
 var KEY = "mealo.v1";
-var state = {tab:"foods", picked:[], custom:[], plan:[], checked:{}, swaps:0, lack:[], removed:[]};
+var state = {tab:"foods", picked:[], custom:[], plan:[], checked:{}, swaps:0, lack:[], removed:[], planSig:""};
 try { var s = JSON.parse(localStorage.getItem(KEY)); if (s) for (var k in s) state[k]=s[k]; } catch(e){}
 function save(){ try{localStorage.setItem(KEY, JSON.stringify(state));}catch(e){} }
 function esc(t){ return String(t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
@@ -104,12 +104,11 @@ function viewFoods(){
   h+='<h2>Deine Extras</h2><div class="chips">';
   state.custom.forEach(function(c){ h+='<button class="chip custom'+(has("c:"+c)?' on':'')+'" data-food="c:'+esc(c)+'">'+esc(c)+'</button>'; });
   h+='<button class="chip add" id="addc">+ Eigenes</button></div>';
-  h+='<button class="btn" id="make">✨ Meine Woche bauen ('+state.picked.length+' gewählt)</button>';
   h+='<p class="note">Eigene Lebensmittel landen auf deiner Einkaufsliste. Rezepte gibt es in dieser ersten Version nur aus der Liste oben.</p>';
   return h;
 }
 function viewPlan(){
-  if(!state.plan.length) return '<h1>Deine Woche</h1><div class="empty"><div class="big">🍽️</div>Noch kein Plan.<br>Wähl erst ein paar Lieblinge aus, am besten 8 oder mehr.<button class="btn" data-go="foods">Zu den Lieblingen</button></div>';
+  if(!state.plan.length) return '<h1>Deine Woche</h1><div class="empty"><div class="big">🍽️</div>'+(state.picked.length?'Mit diesen Lebensmitteln finde ich noch kein Rezept.<br>Wähl ein paar mehr, zum Beispiel eine Beilage und etwas Gemüse.':'Noch kein Plan.<br>Wähl erst ein paar Lieblinge aus, am besten 8 oder mehr.')+'<button class="btn" data-go="foods">Zu den Lieblingen</button></div>';
   var h='<h1>Deine Woche</h1><p class="sub">Schnell gekocht, nur aus deinen Sachen.</p>';
   state.plan.forEach(function(p,i){
     var r=RECIPES[p.r];
@@ -146,7 +145,12 @@ function viewShop(){
   h+='<button class="btn light" id="clear">Haken entfernen</button><p class="note">Hinweis: Mengen fehlen noch. In den Rezepten gelten Salz, Pfeffer und Öl als vorhanden.</p>';
   return h;
 }
+function sig(){ return state.picked.slice().sort().join(","); }
 function render(){
+  if(state.tab==="plan" && state.picked.length && (!state.plan.length || state.planSig!==sig())){ state.plan=makePlan(state.swaps); state.planSig=sig(); save(); }
+  var cta=document.getElementById("cta");
+  if(state.tab==="foods" && state.picked.length){ cta.className="on"; cta.innerHTML='<button class="btn" id="make">✨ Meine Rezepte ansehen ('+state.picked.length+')</button>'; }
+  else { cta.className=""; cta.innerHTML=""; }
   var v = state.tab==="stock"?viewStock():state.tab==="plan"?viewPlan():state.tab==="shop"?viewShop():viewFoods();
   document.getElementById("app").innerHTML=v;
   var bs=document.querySelectorAll("#tabs button");
@@ -182,7 +186,7 @@ document.addEventListener("click",function(e){
   }
   if(t.id==="make"||t.id==="again"){
     if(t.id==="make") state.swaps=0; else state.swaps++;
-    state.plan=makePlan(state.swaps); state.checked={}; state.removed=[]; save();
+    state.plan=makePlan(state.swaps); state.planSig=sig(); state.checked={}; state.removed=[]; save();
     if(!state.plan.length){ alert("Mit diesen Lebensmitteln finde ich noch kein Rezept. Wähl bitte noch ein paar mehr, zum Beispiel eine Beilage und etwas Gemüse."); return go("foods"); }
     return go("plan");
   }
