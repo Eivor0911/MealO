@@ -1,7 +1,7 @@
 :root{--cream:#FFF6E5;--ink:#1B1B1F;--neon:#B6FF3B;--pink:#FF6FB5;--violet:#8B5CF6;--white:#fff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--cream);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-#app{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px 130px}
+#app{max-width:520px;margin:0 auto;padding:16px 16px 40px}
 h1{font-size:34px;line-height:1.05;font-weight:900;margin:6px 0 6px;letter-spacing:-1px}
 h2{font-size:15px;font-weight:900;text-transform:uppercase;letter-spacing:1px;margin:22px 0 10px}
 .sub{margin:0 0 14px;font-size:16px;opacity:.75}
@@ -31,7 +31,8 @@ h2{font-size:15px;font-weight:900;text-transform:uppercase;letter-spacing:1px;ma
 .row small{margin-left:auto;font-weight:600;opacity:.65;font-size:13px;text-decoration:none}
 .empty{text-align:center;padding:40px 10px;font-size:18px}
 .empty .big{font-size:60px}
-#tabs{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:496px;margin:0 auto;background:var(--ink);border-radius:26px;display:flex;padding:6px;gap:6px}
+#tabs{position:-webkit-sticky;position:sticky;top:calc(env(safe-area-inset-top) + 8px);margin:calc(env(safe-area-inset-top) + 8px) 12px 0;max-width:496px;background:var(--ink);border-radius:26px;display:flex;padding:6px;gap:6px;z-index:10;box-shadow:0 0 0 6px var(--cream)}
+@media(min-width:544px){#tabs{margin-left:auto;margin-right:auto}}
 #tabs button{flex:1;font:inherit;font-weight:800;font-size:13px;color:#fff;background:transparent;border:0;border-radius:20px;padding:8px 0;display:flex;flex-direction:column;align-items:center;gap:2px}
 #tabs button span{font-size:20px}
 #tabs button.active{background:var(--neon);color:var(--ink)}
