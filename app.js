@@ -44,10 +44,23 @@ var RECIPES = [
 var STAPLES = {
   "Vorrat (hält lange)": [["nudeln","Nudeln","🍝"],["reis","Reis","🍚"],["haferflocken","Haferflocken","🥣"],["dosentomaten","Dosentomaten","🥫"],["passata","Passierte Tomaten","🥫"],["kichererbsen","Dose Kichererbsen","🫘"],["linsen","Linsen","🫘"],["thunfisch","Thunfisch (Dose)","🐟"],["mais","Mais (Dose)","🌽"],["brot","Toast oder Brot","🍞"],["kartoffeln","Kartoffeln","🥔"],["zwiebel","Zwiebeln","🧅"],["knoblauch","Knoblauch","🧄"]],
   "Kühlschrank": [["eier","Eier","🥚"],["butter","Butter","🧈"],["milch","Milch","🥛"],["kaese","Käse","🧀"],["joghurt","Joghurt","🥛"]],
-  "Würzen": [["salz","Salz","🧂"],["pfeffer","Pfeffer","🧂"],["oel","Öl zum Braten","🫒"],["paprikapulver","Paprikapulver","🌶️"],["brühe","Gemüsebrühe","🍲"],["ketchup","Ketchup","🍅"],["senf","Senf","🥫"]],
+  "Würzen": [["salz","Salz","🧂"],["pfeffer","Pfeffer","🧂"],["oel","Öl zum Braten","🫒"],["paprikapulver","Paprikapulver","🌶️"],["oregano","Oregano","🌿"],["basilikum","Basilikum","🌿"],["curry","Currypulver","🍛"],["chili","Chili","🌶️"],["kreuzkuemmel","Kreuzkümmel","🌿"],["zimt","Zimt","🍂"],["muskat","Muskat","🌰"],["brühe","Gemüsebrühe","🍲"],["ketchup","Ketchup","🍅"],["senf","Senf","🥫"]],
   "Gut zu haben": [["tk-gemuese","TK-Gemüse","🥦"],["tk-pizza","Tiefkühlpizza","🍕"],["nussmus","Erdnussbutter","🥜"],["kaffee","Kaffee oder Tee","☕"]]
 };
 var IDEAS = ["Nudeln + Dosentomaten + Zwiebel = Tomatensauce in 15 Min.","Eier + Toast = Rührei oder Spiegelei in 8 Min.","Reis + TK-Gemüse + Sojasoße oder Brühe = Pfanne in 15 Min.","Haferflocken + Milch + Banane = Frühstück in 5 Min."];
+var SPICES = {
+ "Spaghetti Aglio e Olio":["chili","salz"],"Tomaten-Nudeln":["oregano","basilikum","pfeffer"],"Pesto-Nudeln":["pfeffer"],
+ "Hähnchen-Reis-Pfanne":["paprikapulver","curry"],"Hähnchen-Wrap":["paprikapulver","pfeffer"],"Rührei auf Brot":["salz","pfeffer"],
+ "Avocado-Toast mit Ei":["chili","salz"],"Gemüse-Omelett":["pfeffer","paprikapulver"],"Pilz-Rahm-Nudeln":["pfeffer","muskat"],
+ "Hack-Tomaten-Sauce":["oregano","paprikapulver","pfeffer"],"Lachs mit Kartoffeln":["salz","pfeffer"],"Thunfisch-Nudelsalat":["pfeffer","paprikapulver"],
+ "Kichererbsen-Curry-Pfanne":["curry","kreuzkuemmel"],"Linsen-Pfanne":["kreuzkuemmel","brühe"],"Tofu-Gemüse-Pfanne":["chili","pfeffer"],
+ "Reis-Gemüse-Bowl":["chili"],"Caprese-Brot":["basilikum","pfeffer","salz"],"Griechischer Salat":["oregano","pfeffer"],
+ "Couscous-Bowl":["kreuzkuemmel","pfeffer"],"Spinat-Ei-Pfanne":["muskat","pfeffer"],"Bratkartoffeln mit Ei":["paprikapulver","pfeffer"],
+ "Ofengemüse mit Feta":["oregano","paprikapulver"],"Käse-Quesadilla":["paprikapulver","chili"],"Joghurt-Bowl":["zimt"],
+ "Bananen-Hafer-Pancakes":["zimt"],"Porridge mit Apfel":["zimt"],"Thunfisch-Toast":["pfeffer","oregano"],
+ "Kartoffel-Brokkoli-Pfanne":["muskat","pfeffer"],"Mais-Reis-Pfanne":["paprikapulver","chili"],"Hähnchen-Pilz-Pfanne":["pfeffer","paprikapulver"]
+};
+RECIPES.forEach(function(r){ r.g=SPICES[r.n]||[]; });
 var DAYS = ["Mo","Di","Mi","Do","Fr","Sa","So"];
 var NAMES = {}, EMOJI = {};
 Object.keys(FOODS).forEach(function(c){FOODS[c].forEach(function(f){NAMES[f[0]]=f[1];EMOJI[f[0]]=f[2];});});
@@ -114,8 +127,9 @@ function viewPlan(){
     var r=RECIPES[p.r];
     h+='<div class="card"><div class="top"><div class="em" style="background:'+['#B6FF3B','#FF9ACB','#C4B5FD','#FFE066'][i%4]+'">'+r.e+'</div><div><span class="day">'+DAYS[i]+'</span><h3>'+esc(r.n)+'</h3><div class="meta">⏱ '+r.t+' Min.</div></div></div>';
     h+='<div>'+r.i.map(function(id){return '<span class="badge'+(p.miss.indexOf(id)>-1?' miss':'')+'">'+nm(id)+'</span>';}).join('')+'</div>';
+    if(r.g.length) h+='<div>'+r.g.map(function(id){return '<span class="badge sp'+(state.lack.indexOf(id)>-1?' miss':'')+'">'+(EMOJI["s:"+id]||'🧂')+' '+nm("s:"+id)+'</span>';}).join('')+'</div>';
     if(p.miss.length) h+='<div class="meta">Rosa = fehlt noch, kommt auf die Einkaufsliste.</div>';
-    h+='<details><summary>So geht\'s</summary><ol>'+r.s.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol></details></div>';
+    h+='<details><summary>So geht\'s</summary><ol>'+r.s.concat(r.g.length?['Abschmecken mit '+r.g.map(function(id){return nm('s:'+id);}).join(', ')+'.']:[]).map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol></details></div>';
   });
   h+='<button class="btn light" id="again">🔄 Neuer Vorschlag</button>';
   return h;
@@ -142,7 +156,7 @@ function viewShop(){
       h+='<div class="row'+(d?' done':'')+'" data-check="'+esc(x.id)+'"><span class="box">'+(d?'✓':'')+'</span>'+(EMOJI[x.id]||'')+' '+esc(nm(x.id))+(x.n>1?'<small>für '+x.n+' Rezepte</small>':'<small></small>')+'<button class="minus" data-rm="'+esc(x.id)+'" aria-label="Entfernen">−</button></div>';
     });
   });
-  h+='<button class="btn light" id="clear">Haken entfernen</button><p class="note">Hinweis: Mengen fehlen noch. In den Rezepten gelten Salz, Pfeffer und Öl als vorhanden.</p>';
+  h+='<button class="btn light" id="clear">Haken entfernen</button><p class="note">Hinweis: Mengen fehlen noch. Gewürze (lila in den Rezepten) stehen nur hier, wenn du sie im Vorrat als fehlend antippst. Öl gilt als vorhanden.</p>';
   return h;
 }
 function sig(){ return state.picked.slice().sort().join(","); }
