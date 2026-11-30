@@ -1,5 +1,5 @@
 // mealo - erste Version. Alles wird nur auf dem Geraet gespeichert (localStorage).
-var APP_NAME = "mealo"; // Name hier aendern (und in index.html <title>)
+var APP_NAME = "mealO"; // Name hier aendern (und in index.html <title>)
 
 var FOODS = {
   "Protein": [["haehnchen","Hähnchen","🍗"],["rind","Hackfleisch","🥩"],["lachs","Lachs","🐟"],["thunfisch","Thunfisch","🐟"],["ei","Eier","🥚"],["tofu","Tofu","🧈"],["kichererbsen","Kichererbsen","🫘"],["linsen","Linsen","🫘"],["feta","Feta","🧀"],["mozzarella","Mozzarella","🧀"],["joghurt","Joghurt","🥛"]],
@@ -54,7 +54,7 @@ Object.keys(FOODS).forEach(function(c){FOODS[c].forEach(function(f){NAMES[f[0]]=
 
 Object.keys(STAPLES).forEach(function(c){STAPLES[c].forEach(function(f){NAMES["s:"+f[0]]=f[1];EMOJI["s:"+f[0]]=f[2];});});
 var KEY = "mealo.v1";
-var state = {tab:"foods", picked:[], custom:[], plan:[], checked:{}, swaps:0, own:[], extra:[]};
+var state = {tab:"foods", picked:[], custom:[], plan:[], checked:{}, swaps:0, lack:[], removed:[]};
 try { var s = JSON.parse(localStorage.getItem(KEY)); if (s) for (var k in s) state[k]=s[k]; } catch(e){}
 function save(){ try{localStorage.setItem(KEY, JSON.stringify(state));}catch(e){} }
 function esc(t){ return String(t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
@@ -80,12 +80,12 @@ function makePlan(seed){
 }
 
 function shopList(){
-  var map={};
-  state.plan.forEach(function(p){ RECIPES[p.r].i.forEach(function(id){ map[id]=(map[id]||0)+1; }); });
-  var list=Object.keys(map).map(function(id){return {id:id,n:map[id]};});
-  state.custom.forEach(function(c){ if(has("c:"+c)) list.push({id:"c:"+c,n:0}); });
-  state.extra.forEach(function(id){ list.push({id:id,n:0}); });
-  return list;
+  var map={}, order=[];
+  function add(id,n){ if(state.removed.indexOf(id)>-1) return; if(!(id in map)){map[id]=0;order.push(id);} map[id]+=n; }
+  state.plan.forEach(function(p){ RECIPES[p.r].i.forEach(function(id){ add(id,1); }); });
+  state.picked.forEach(function(id){ add(id,0); });
+  state.lack.forEach(function(f){ add("s:"+f,0); });
+  return order.map(function(id){return {id:id,n:map[id]};});
 }
 function catOf(id){
   if(id.indexOf("c:")===0) return "Deine Extras";
@@ -122,30 +122,28 @@ function viewPlan(){
   return h;
 }
 function viewStock(){
-  var h='<h1>Dein Grundvorrat</h1><p class="sub">Das sollte immer da sein, dann hast du nie nichts zu essen. Tipp an, was du schon hast.</p>';
+  var h='<h1>Dein Grundvorrat</h1><p class="sub">Das sollte immer da sein. Tipp an, was dir fehlt: es landet automatisch auf der Einkaufsliste.</p>';
   Object.keys(STAPLES).forEach(function(c){
     h+='<h2>'+c+'</h2><div class="chips">';
-    STAPLES[c].forEach(function(f){ h+='<button class="chip'+(state.own.indexOf(f[0])>-1?' on':'')+'" data-own="'+f[0]+'">'+f[2]+' '+f[1]+'</button>'; });
+    STAPLES[c].forEach(function(f){ h+='<button class="chip lack'+(state.lack.indexOf(f[0])>-1?' on':'')+'" data-lack="'+f[0]+'">'+f[2]+' '+f[1]+'</button>'; });
     h+='</div>';
   });
-  var miss=0; Object.keys(STAPLES).forEach(function(c){STAPLES[c].forEach(function(f){if(state.own.indexOf(f[0])<0)miss++;});});
   h+='<h2>Daraus kochst du</h2><div class="card"><ol>'+IDEAS.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol></div>';
-  h+='<button class="btn" id="stockadd">🛒 Fehlendes auf die Einkaufsliste ('+miss+')</button>';
   return h;
 }
 function viewShop(){
   var list=shopList();
   if(!list.length) return '<h1>Einkauf</h1><div class="empty"><div class="big">🛒</div>Noch leer. Bau erst deine Woche.<button class="btn" data-go="foods">Los geht\'s</button></div>';
-  var h='<h1>Einkauf</h1><p class="sub">Tipp zum Abhaken.</p>', cats={};
+  var h='<h1>Einkauf</h1><p class="sub">Tipp zum Abhaken, Minus zum Entfernen.</p>', cats={};
   list.forEach(function(x){ (cats[catOf(x.id)]=cats[catOf(x.id)]||[]).push(x); });
   Object.keys(cats).forEach(function(c){
     h+='<h2>'+c+'</h2>';
     cats[c].forEach(function(x){
       var d=state.checked[x.id];
-      h+='<div class="row'+(d?' done':'')+'" data-check="'+esc(x.id)+'"><span class="box">'+(d?'✓':'')+'</span>'+(EMOJI[x.id]||'')+' '+esc(nm(x.id))+(x.n>1?'<small>für '+x.n+' Rezepte</small>':'')+'</div>';
+      h+='<div class="row'+(d?' done':'')+'" data-check="'+esc(x.id)+'"><span class="box">'+(d?'✓':'')+'</span>'+(EMOJI[x.id]||'')+' '+esc(nm(x.id))+(x.n>1?'<small>für '+x.n+' Rezepte</small>':'<small></small>')+'<button class="minus" data-rm="'+esc(x.id)+'" aria-label="Entfernen">−</button></div>';
     });
   });
-  h+='<button class="btn light" id="clear">Haken entfernen</button><p class="note">Hinweis: Mengen fehlen noch. Salz, Pfeffer und Öl werden als vorhanden angenommen.</p>';
+  h+='<button class="btn light" id="clear">Haken entfernen</button><p class="note">Hinweis: Mengen fehlen noch. In den Rezepten gelten Salz, Pfeffer und Öl als vorhanden.</p>';
   return h;
 }
 function render(){
@@ -154,7 +152,7 @@ function render(){
   var bs=document.querySelectorAll("#tabs button");
   for(var i=0;i<bs.length;i++) bs[i].className = bs[i].getAttribute("data-tab")===state.tab?"active":"";
 }
-function go(t){ state.tab=t; save(); render(); window.scrollTo(0,0); }
+function go(t){ state.tab=t; save(); render(); document.getElementById('app').scrollTop=0; }
 
 document.addEventListener("click",function(e){
   var t=e.target.closest("button, .row"); if(!t) return;
@@ -162,18 +160,19 @@ document.addEventListener("click",function(e){
   if(t.hasAttribute("data-go")) return go(t.getAttribute("data-go"));
   if(t.hasAttribute("data-food")){
     var id=t.getAttribute("data-food"), p=state.picked.indexOf(id);
-    if(p>-1) state.picked.splice(p,1); else state.picked.push(id);
-    var y=window.scrollY; save(); render(); window.scrollTo(0,y); return;
+    if(p>-1) state.picked.splice(p,1); else { state.picked.push(id); var r1=state.removed.indexOf(id); if(r1>-1) state.removed.splice(r1,1); }
+    var y=document.getElementById('app').scrollTop; save(); render(); document.getElementById('app').scrollTop=y; return;
   }
-  if(t.hasAttribute("data-own")){
-    var o=t.getAttribute("data-own"), q=state.own.indexOf(o);
-    if(q>-1) state.own.splice(q,1); else state.own.push(o);
-    var y3=window.scrollY; save(); render(); window.scrollTo(0,y3); return;
+  if(t.hasAttribute("data-lack")){
+    var o=t.getAttribute("data-lack"), q=state.lack.indexOf(o);
+    if(q>-1) state.lack.splice(q,1); else { state.lack.push(o); var r0=state.removed.indexOf("s:"+o); if(r0>-1) state.removed.splice(r0,1); }
+    var y3=document.getElementById('app').scrollTop; save(); render(); document.getElementById('app').scrollTop=y3; return;
   }
-  if(t.id==="stockadd"){
-    var added=0;
-    Object.keys(STAPLES).forEach(function(c){STAPLES[c].forEach(function(f){var id="s:"+f[0]; if(state.own.indexOf(f[0])<0 && state.extra.indexOf(id)<0){state.extra.push(id);added++;}});});
-    save(); if(!added) alert("Dir fehlt nichts mehr, oder es steht schon alles auf der Liste."); return go("shop");
+  if(t.hasAttribute("data-rm")){
+    var rid=t.getAttribute("data-rm");
+    if(rid.indexOf("s:")===0){ var li=state.lack.indexOf(rid.slice(2)); if(li>-1) state.lack.splice(li,1); }
+    if(state.removed.indexOf(rid)<0) state.removed.push(rid);
+    var y4=document.getElementById('app').scrollTop; save(); render(); document.getElementById('app').scrollTop=y4; return;
   }
   if(t.id==="addc"){
     var v=prompt("Welches Lebensmittel möchtest du hinzufügen?");
@@ -183,11 +182,11 @@ document.addEventListener("click",function(e){
   }
   if(t.id==="make"||t.id==="again"){
     if(t.id==="make") state.swaps=0; else state.swaps++;
-    state.plan=makePlan(state.swaps); state.checked={}; save();
+    state.plan=makePlan(state.swaps); state.checked={}; state.removed=[]; save();
     if(!state.plan.length){ alert("Mit diesen Lebensmitteln finde ich noch kein Rezept. Wähl bitte noch ein paar mehr, zum Beispiel eine Beilage und etwas Gemüse."); return go("foods"); }
     return go("plan");
   }
-  if(t.hasAttribute("data-check")){ var k=t.getAttribute("data-check"); state.checked[k]=!state.checked[k]; save(); var y2=window.scrollY; render(); window.scrollTo(0,y2); return; }
+  if(t.hasAttribute("data-check")){ var k=t.getAttribute("data-check"); state.checked[k]=!state.checked[k]; save(); var y2=document.getElementById('app').scrollTop; render(); document.getElementById('app').scrollTop=y2; return; }
   if(t.id==="clear"){ state.checked={}; save(); render(); }
 });
 render();
