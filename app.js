@@ -99,14 +99,14 @@ var DIET_RECIPES = [
  {id:"hp-caprese-ei",d:"hp",n:"Caprese mit Ei",t:10,k:380,p:26,e:"🍅",i:["mozzarella","tomaten","ei","brot"],g:["basilikum","pfeffer"],s:["Brot toasten.","Tomate und Mozzarella drauf.","Spiegelei obendrauf, mit Basilikum."]}
 ];
 var EXERCISES = [
- {e:"🪑",n:"Sitzende Kniebeuge",r:"2 × 10 Wiederholungen",s:"Auf einen Stuhl setzen, langsam aufstehen, wieder setzen. Ruhig, ohne Schwung."},
- {e:"🦵",n:"Beinheben im Liegen",r:"2 × 12 je Seite",s:"Auf den Rücken legen, ein Bein gestreckt heben, kurz halten, langsam ablegen."},
- {e:"🧘",n:"Hüftbrücke",r:"2 × 12",s:"Auf den Rücken, Füße aufgestellt, Becken heben bis Oberschenkel und Rücken eine Linie sind."},
- {e:"🚶",n:"Fersenheben",r:"2 × 15",s:"Im Stand langsam auf die Zehenspitzen, kurz halten, langsam zurück."},
- {e:"🦵",n:"Seitliches Beinheben im Stand",r:"2 × 12 je Seite",s:"Festhalten an einer Wand oder Stuhllehne, ein Bein seitlich heben, langsam absetzen."},
- {e:"🪑",n:"Bein strecken im Sitzen",r:"2 × 12 je Seite",s:"Aufrecht sitzen, ein Bein langsam nach vorn strecken, kurz halten, absetzen."},
- {e:"🧘",n:"Dehnen der Beinrückseite",r:"2 × 20 Sek. je Seite",s:"Im Sitzen ein Bein ausstrecken, mit geradem Rücken zur Fußspitze neigen, halten."},
- {e:"🧘",n:"Wadendehnen an der Wand",r:"2 × 20 Sek. je Seite",s:"Hände an die Wand, ein Bein nach hinten, Ferse am Boden, halten."}
+ {e:"🚶",n:"Marschieren am Platz",r:"3 × 2 Min.",s:"Im Stand abwechselnd die Knie heben, Arme mitschwingen. Auf der Stelle, Knie nur bis Hüfthöhe. Tempo: du kannst sprechen, aber nicht singen."},
+ {e:"👣",n:"Seit-Schritte",r:"3 × 1 Min.",s:"Kleine Schritte zur Seite, immer abwechselnd, Arme dazu bewegen. Kein Hüpfen, Füße bleiben flach am Boden."},
+ {e:"🥊",n:"Boxen in die Luft",r:"3 × 1 Min.",s:"Im Stand abwechselnd nach vorn boxen, Knie leicht gebeugt. Nach 30 Sek. auch nach oben boxen. Kein Springen."},
+ {e:"🕺",n:"Tanzen zur Musik",r:"10 Min.",s:"Zwei Lieder lang zur Lieblingsmusik bewegen, kleine Schritte, kein Hüpfen. Zählt als Ausdauer."},
+ {e:"🪑",n:"Aufstehen vom Stuhl",r:"2 × 8",s:"Vorne auf die Stuhlkante setzen, Füße hüftbreit, mit den Händen auf den Oberschenkeln abstützen und langsam aufstehen. Nur so tief, wie es ohne Schmerz geht."},
+ {e:"💪",n:"Drücken an der Wand",r:"2 × 10",s:"Eine Armlänge von der Wand stellen, Hände schulterbreit auflegen, Arme beugen und wieder wegdrücken. Körper bleibt gerade."},
+ {e:"🛌",n:"Beckenheben im Liegen",r:"2 × 12",s:"Auf den Rücken legen, Füße aufgestellt, Becken langsam heben, kurz halten, abrollen. Schultern bleiben am Boden."},
+ {e:"🧘",n:"Dehnen zum Schluss",r:"5 Min.",s:"Waden, Oberschenkel, Hüfte und Schultern je 20 Sek. halten, ruhig weiteratmen."}
 ];
 var DIET_MAP = {};
 DIET_RECIPES.forEach(function(r){ DIET_MAP[r.id]=r; });
@@ -139,7 +139,7 @@ function ensureBilder(){
   if(imgState) return;
   imgState=1;
   var sc=document.createElement("script");
-  sc.src="bilder.js?v=10";
+  sc.src="bilder.js?v=11";
   sc.onload=function(){ imgState=2; render(); };
   sc.onerror=function(){ imgState=2; };
   document.head.appendChild(sc);
@@ -247,7 +247,7 @@ function dietCard(i,k){
   return h;
 }
 function exerciseCard(){
-  return '<div class="excard"><div class="top"><div class="em">🦵</div><div><h3>Übungen für Knie &amp; Gelenke</h3><div class="meta">8 Übungen · ca. 10 Min. · kein Springen</div></div></div><button class="btn" data-ex="1">Übungen ansehen</button></div>';
+  return '<div class="excard"><div class="top"><div class="em">🚶</div><div><h3>Bewegung zum Abnehmen</h3><div class="meta">8 Übungen · zuhause, ohne Geräte</div></div></div><button class="btn" data-ex="1">Übungen ansehen</button></div>';
 }
 function viewPlan(){
   var h='<span class="logo">'+esc(APP_NAME)+'</span><h1>Deine Woche</h1>';
@@ -322,12 +322,12 @@ function viewRecipe(key){
 }
 function viewExercises(){
   var h='<button class="chip back" data-back="1">‹ Woche</button>';
-  h+='<h1>Übungen für Knie &amp; Gelenke</h1><p class="sub">8 Übungen, ca. 10 Min. Kein Springen, keine tiefen Kniebeugen.</p>';
-  h+='<div class="card routine"><div class="top"><div class="em" style="background:var(--white)">⏱</div><div><h3>So läuft es ab</h3><div class="meta">2 Min. locker gehen, dann die Übungen, zum Schluss 2 Min. dehnen.</div></div></div></div>';
+  h+='<h1>Bewegung zum Abnehmen</h1><p class="sub">8 Übungen für zuhause, 20–25 Min. Gelenkschonend, kein Springen, keine Geräte.</p>';
+  h+='<div class="card routine"><div class="top"><div class="em" style="background:var(--white)">⏱</div><div><h3>So läuft es ab</h3><div class="meta">3–4× pro Woche 20–25 Min. Erst 3–4 Ausdauer-Übungen hintereinander, dann 2–3 Kraft-Übungen, zum Schluss dehnen. Ziel sind 150 Min. pro Woche.</div></div></div></div>';
   EXERCISES.forEach(function(x){
     h+='<div class="exrow"><span class="rei">'+x.e+'</span><div><div class="rname">'+esc(x.n)+'</div><div class="rrep">'+esc(x.r)+'</div><div class="rstep">'+esc(x.s)+'</div></div></div>';
   });
-  h+='<p class="note">Bei Schmerzen aufhören. Lieber öfter am Tag als schwerer.</p>';
+  h+='<p class="note">Abnehmen kommt vor allem über das Essen – die Rezepte hier sind darauf ausgelegt. Bewegung hält Kreislauf und Muskeln in Schwung. Bei Schmerzen aufhören und lieber kürzer treten.</p>';
   return h;
 }
 function sig(){ return state.picked.slice().sort().join(","); }
