@@ -49,3 +49,36 @@ body{position:fixed;top:0;left:0;right:0;bottom:0;height:100vh;height:100dvh;mar
 #cta .btn{margin:0;max-width:520px;display:block;margin:0 auto}
 .badge.sp{background:var(--violet);color:#fff}
 .badge.sp.miss{background:var(--pink)}
+
+/* v10: Leicht-Modus, Rezepte mit Bild, Uebungen */
+.seg{display:flex;gap:8px;margin:2px 0 10px}
+.seg .chip{flex:1;text-align:center;font-size:15px;padding:10px 6px}
+.chips.tight{gap:8px;margin:8px 0 14px}
+.chip.small{font-size:14px;padding:6px 12px;box-shadow:2px 2px 0 var(--ink)}
+.badge.diet{background:var(--neon)}
+.em.ph{width:60px;height:60px;padding:0;overflow:hidden}
+.em.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.card.tap{cursor:pointer}
+.card.tap .top{align-items:flex-start}
+.chev{margin-left:auto;font-size:30px;line-height:1;font-weight:900;opacity:.45;align-self:center;padding-left:4px}
+.hero{border:3px solid var(--ink);border-radius:22px;overflow:hidden;box-shadow:5px 5px 0 var(--ink);margin:4px 0 16px;height:230px;background:#EFE7D6;display:flex;align-items:center;justify-content:center;font-size:72px}
+.hero img{width:100%;height:100%;object-fit:cover;display:block}
+.dtitle{font-size:26px;font-weight:900;line-height:1.1;letter-spacing:-.5px;margin:8px 0 6px}
+.card.plain{padding:14px}
+.card.plain ol{margin:0;padding-left:22px;font-size:15px;line-height:1.45}
+.card.plain ol li{margin-bottom:6px}
+.back{font-size:14px;padding:5px 12px;margin-bottom:10px}
+.excard{border:3px solid var(--ink);border-radius:22px;background:var(--violet);color:#fff;padding:14px;margin-top:18px;box-shadow:5px 5px 0 var(--ink)}
+.excard .top{display:flex;gap:12px;align-items:center}
+.excard .em{font-size:30px;width:52px;height:52px;border:3px solid var(--ink);border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.excard h3{margin:0;font-size:18px;font-weight:900}
+.excard .meta{font-size:13px;opacity:.9;margin-top:2px}
+.excard .btn{background:#fff;color:var(--ink);font-size:16px;padding:11px 18px;margin-top:12px;box-shadow:3px 3px 0 var(--ink)}
+.exrow{display:flex;gap:12px;background:var(--white);border:3px solid var(--ink);border-radius:16px;padding:11px 14px;margin-bottom:10px}
+.exrow .rei{font-size:21px;width:28px;text-align:center;flex:none}
+.exrow .rname{font-size:16px;font-weight:900;line-height:1.2}
+.exrow .rrep{font-size:13px;font-weight:700;opacity:.65;margin-top:2px}
+.exrow .rstep{font-size:14px;line-height:1.35;opacity:.8;margin-top:5px}
+.routine{background:var(--neon)}
+.routine h3{font-size:17px}
+.routine ol{margin:6px 0 0;padding-left:20px;font-size:14px;line-height:1.45}
